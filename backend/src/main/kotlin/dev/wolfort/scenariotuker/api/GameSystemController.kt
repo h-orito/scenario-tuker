@@ -9,7 +9,7 @@ import dev.wolfort.scenariotuker.application.service.ScenarioService
 import dev.wolfort.scenariotuker.domain.model.gamesystem.GameSystem
 import dev.wolfort.scenariotuker.domain.model.gamesystem.GameSystemQuery
 import dev.wolfort.scenariotuker.domain.model.gamesystem.GameSystems
-import dev.wolfort.scenariotuker.fw.exception.SystemException
+import org.springframework.http.HttpStatus
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
 import jakarta.validation.constraints.NotNull
 
 @RestController
@@ -91,7 +92,7 @@ class GameSystemController(
     @GetMapping("/{gameSystemId}/scenarios")
     private fun gameSystemScenarios(@PathVariable gameSystemId: Int): ScenariosResponse {
         val gameSystem = gameSystemService.findById(gameSystemId)
-            ?: throw SystemException("game_system not found. id: $gameSystemId")
+            ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "game_system not found. id: $gameSystemId")
         val scenarios = scenarioService.findAllByGameSystemId(gameSystemId)
         val gameSystems = gameSystemService.findAllByIds(scenarios.list.flatMap { it.gameSystemIds })
         val authors = authorService.findAllByIds(scenarios.list.flatMap { it.authorIds }.distinct())
