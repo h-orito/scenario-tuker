@@ -23,6 +23,7 @@ import dev.wolfort.scenariotuker.domain.model.user.UserQuery
 import dev.wolfort.scenariotuker.fw.exception.SystemException
 import dev.wolfort.scenariotuker.fw.security.ScenarioTukerUser
 import org.hibernate.validator.constraints.Length
+import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -33,6 +34,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
 import jakarta.validation.constraints.Max
 import jakarta.validation.constraints.NotNull
 
@@ -198,7 +200,8 @@ class ScenarioController(
         @AuthenticationPrincipal sTukerUser: ScenarioTukerUser?
     ): ParticipatesResponse {
         val scenario =
-            scenarioService.findById(scenarioId) ?: throw SystemException("scenario not found. id: $scenarioId")
+            scenarioService.findById(scenarioId)
+                ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "scenario not found. id: $scenarioId")
         var participates = participateService.findAllByScenarioId(scenarioId, request.toPagingQuery())
         val authors = authorService.findAllByIds(scenario.authorIds)
         val gameSystems = gameSystemService.findAllByIds(scenario.gameSystemIds)

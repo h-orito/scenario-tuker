@@ -16,7 +16,7 @@ import dev.wolfort.scenariotuker.domain.model.rulebook.RuleBook
 import dev.wolfort.scenariotuker.domain.model.rulebook.RuleBookQuery
 import dev.wolfort.scenariotuker.domain.model.rulebook.RuleBookType
 import dev.wolfort.scenariotuker.domain.model.rulebook.RuleBooks
-import dev.wolfort.scenariotuker.fw.exception.SystemException
+import org.springframework.http.HttpStatus
 import org.springframework.validation.annotation.Validated
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.server.ResponseStatusException
 import jakarta.validation.constraints.NotNull
 
 @RestController
@@ -134,7 +135,8 @@ class RuleBookController(
         request: ParticipatesSearchRequest
     ): ParticipatesResponse {
         val ruleBook =
-            ruleBookService.findById(ruleBookId) ?: throw SystemException("rule_book not found. id: $ruleBookId")
+            ruleBookService.findById(ruleBookId)
+                ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "rule_book not found. id: $ruleBookId")
         var participates = participateService.findAllByRuleBookId(ruleBookId, request.toPagingQuery())
         val scenarios = scenarioService.findAllByIds(participates.list.map { it.scenarioId }.distinct())
         val authors = authorService.findAllByIds(scenarios.list.flatMap { it.authorIds }.distinct())
